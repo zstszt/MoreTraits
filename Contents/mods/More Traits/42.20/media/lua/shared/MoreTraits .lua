@@ -1233,10 +1233,8 @@ local function ToadTraitAntique(page, player, playerdata)
         return
     end
 
-    local LootRespawn = SandboxVars.LootRespawn
-    local respawnMap = { [2] = 24, [3] = 168, [4] = 720, [5] = 1440 }
-    local HoursForLootRespawn = respawnMap[LootRespawn] or 0
-    local AllowRespawn = LootRespawn ~= 1
+    local HoursForLootRespawn = SandboxVars.HoursForLootRespawn or 0
+    local AllowRespawn = HoursForLootRespawn ~= 0
 
     local baseChance = 10
     local roll = SandboxVars.MoreTraits.AntiqueChance or 1500
@@ -1281,10 +1279,10 @@ local function ToadTraitAntique(page, player, playerdata)
                 if not modData.bAntiqueRolled then
                     modData.bAntiqueRolled = true
                     modData.bHoursWhenChecked = worldAgeHours
-                    modData.AllowRespawn = true
+                    -- modData.AllowRespawn = true
                     containerObj:transmitModData()
                     shouldRoll = true
-                elseif AllowRespawn and modData.AllowRespawn and modData.bAntiqueRolled then
+                elseif AllowRespawn and modData.bAntiqueRolled then --and modData.AllowRespawn and modData.bAntiqueRolled then
                     if (modData.bHoursWhenChecked + HoursForLootRespawn) <= worldAgeHours then
                         modData.bHoursWhenChecked = worldAgeHours
                         containerObj:transmitModData()
@@ -1296,7 +1294,7 @@ local function ToadTraitAntique(page, player, playerdata)
                     if playerdata.ContainerTraitIllegal then
                         playerdata.ContainerTraitIllegal = false
                         if AllowRespawn then
-                            modData.AllowRespawn = false
+                            -- modData.AllowRespawn = false
                             containerObj:transmitModData()
                         end
                         return
