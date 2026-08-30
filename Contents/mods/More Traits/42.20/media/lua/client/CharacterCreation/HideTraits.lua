@@ -24,11 +24,11 @@ local function removeTraits()
     local traitDefs = CharacterTraitDefinition.characterTraitDefinitions
     local traitsToRemove = {}
 
-    if isModActivated("1299328280/ToadTraitsDisablePrepared") then
+    if isModActivated("ToadTraitsDisablePrepared") then
         for _, v in ipairs(preparedTraits) do table.insert(traitsToRemove, v) end
     end
 
-    if isModActivated("1299328280/ToadTraitsDisableSpec") then
+    if isModActivated("ToadTraitsDisableSpec") then
         for _, v in ipairs(specializationTraits) do table.insert(traitsToRemove, v) end
     end
 
