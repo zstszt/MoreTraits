@@ -1,7 +1,7 @@
 name=More Traits
 poster=generic.png
 description= Adds additional traits to the game to offer more balanced variety for character creation.
-id=1299328280/ToadTraits
+id=ToadTraits
 Authors=HypnoToadTrance, Fajdek
 icon=icon.png
 versionMin=42.17
