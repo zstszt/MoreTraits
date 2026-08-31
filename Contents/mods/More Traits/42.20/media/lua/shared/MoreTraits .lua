@@ -1967,13 +1967,6 @@ local function drinkerupdate(player, playerdata)
         updateStats = true
     end
 
-    if drunkness > 0 then
-        if internalTick and internalTick >= 25 then
-            args.fatigue = math.max(0, stats:get(CharacterStat.FATIGUE) - 0.01)
-            updateStats = true
-        end
-    end
-
     if not playerdata.bSatedDrink then
         if hoursSinceDrink > hoursThreshold then
             local currentPain = stats:get(CharacterStat.PAIN)
@@ -2007,9 +2000,6 @@ local function drinkerupdate(player, playerdata)
             end
             if args.stress then
                 stats:set(CharacterStat.STRESS, args.stress)
-            end
-            if args.fatigue then
-                stats:set(CharacterStat.FATIGUE, args.fatigue)
             end
             if args.pain then
                 stats:set(CharacterStat.PAIN, args.pain)
@@ -5250,7 +5240,6 @@ local function MTAlcoholismMoodle(player, playerdata)
             newValue = alcoholism + 0.003
             playerdata.iHoursSinceDrink = 0
         elseif drunkness > 0 then
-            stats:set(CharacterStat.FATIGUE, stats:get(CharacterStat.FATIGUE) - 0.001)
             moodle:setChevronCount(1)
             moodle:setChevronIsUp(true)
             newValue = alcoholism + 0.002
