@@ -202,7 +202,7 @@ local function ProcessBodyPartMechanics(player, args)
     for _, index in ipairs(PartIndexes) do
         local bodyPartType = BodyPartType.FromIndex(index)
         local bodyPart = bodyDamage:getBodyPart(bodyPartType)
-        
+
         if bodyPart then
             if args.partPain ~= nil then
                 bodyPart:setAdditionalPain(args.partPain)

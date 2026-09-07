@@ -1932,22 +1932,11 @@ local function drinkerupdate(player, playerdata)
     end
 
     local stats = player:getStats()
+    local pain = player:getBodyDamage():getBodyParts():get(8):getAdditionalPain()
     local drunkness = stats:get(CharacterStat.INTOXICATION)
     local hoursSinceDrink = playerdata.iHoursSinceDrink or 0
-    local hoursThreshold = (SandboxVars.MoreTraits.AlcoholicFrequency or 24) * 1.5
-    local divider = 5
-
-    if hoursThreshold <= 2 then
-        divider = 0.1
-    elseif hoursThreshold <= 5 then
-        divider = 0.2
-    elseif hoursThreshold <= 10 then
-        divider = 0.5
-    elseif hoursThreshold <= 20 then
-        divider = 1
-    end
-
-    local withdrawalIntensity = hoursSinceDrink / divider
+    local hoursThreshold = SandboxVars.MoreTraits.AlcoholicFrequency or 24
+    local withdrawalIntensity = (hoursSinceDrink * 2) / hoursThreshold
     local args = {}
     local updateStats = false
 
@@ -1960,26 +1949,24 @@ local function drinkerupdate(player, playerdata)
                     true,
                     HaloTextHelper.getColorGreen()
             )
+            playerdata.iHoursSinceDrink = 0
+            pain = 0
+            args.anger = 0
+            args.stress = 0
+            updateStats = true
         end
-        playerdata.iHoursSinceDrink = 0
-        args.anger = 0
-        args.stress = 0
-        updateStats = true
     end
 
     if not playerdata.bSatedDrink then
-        if hoursSinceDrink > hoursThreshold then
-            local currentPain = stats:get(CharacterStat.PAIN)
-            args.pain = math.min(100, currentPain + (withdrawalIntensity * 0.1))
-            updateStats = true
-        end
-
         if internalTick == 30 then
             local anger = stats:get(CharacterStat.ANGER)
             local stress = stats:get(CharacterStat.STRESS)
-            local angerLimit = 0.05 + (withdrawalIntensity * 0.1) / 3
-            local stressLimit = 0.15 + (withdrawalIntensity * 0.1) / 2
-
+            local angerLimit = math.min(1.0, 0.05 + (withdrawalIntensity * 0.1))
+            local stressLimit = math.min(1.0, 0.15 + (withdrawalIntensity * 0.1))
+            if hoursSinceDrink > hoursThreshold then
+                pain = math.min(100, 10 + (withdrawalIntensity * 10))
+                updateStats = true
+            end
             if anger < angerLimit then
                 args.anger = anger + 0.01
                 updateStats = true
@@ -1992,7 +1979,11 @@ local function drinkerupdate(player, playerdata)
     end
 
     if updateStats then
+        local head = player:getBodyDamage():getBodyParts():get(8)
         if isClient() then
+            local bodyPartIndex = BodyPartType.ToIndex(head:getType())
+            local painArgs = { bodyPart = bodyPartIndex, partPain = pain }
+            sendClientCommand(player, "ToadTraits", "BodyPartMechanics", painArgs)
             sendClientCommand(player, "ToadTraits", "UpdateStats", args)
         else
             if args.anger then
@@ -2001,18 +1992,18 @@ local function drinkerupdate(player, playerdata)
             if args.stress then
                 stats:set(CharacterStat.STRESS, args.stress)
             end
-            if args.pain then
-                stats:set(CharacterStat.PAIN, args.pain)
-            end
+            head:setAdditionalPain(pain)
         end
     end
 end
 
+-- this is executed every in game hour
 local function drinkertick(player, playerdata)
     if not player:hasTrait(ToadTraitsRegistries.drinker) then
         return
     end
 
+    local drunkness = player:getStats():get(CharacterStat.INTOXICATION)
     local hourThreshold = SandboxVars.MoreTraits.AlcoholicFrequency or 24
 
     if player:hasTrait(ToadTraitsRegistries.lucky) then
@@ -2029,26 +2020,16 @@ local function drinkertick(player, playerdata)
 
     if playerdata.bSatedDrink then
         if playerdata.iHoursSinceDrink >= hourThreshold then
-            local divider = 4
-            if hourThreshold <= 2 then
-                divider = 0.1
-            elseif hourThreshold <= 5 then
-                divider = 0.2
-            elseif hourThreshold <= 10 then
-                divider = 0.5
-            elseif hourThreshold <= 20 then
-                divider = 1
-            end
-
-            if ZombRand(100) <= (hourThreshold / divider) then
+            if drunkness == 0 then
                 playerdata.bSatedDrink = false
-                print("Player needs alcohol.")
-                HaloTextHelper.addTextWithArrow(
+                if not isServer() and MT_Config and MT_Config:getOption("DrinkNotifier"):getValue() then
+                    HaloTextHelper.addTextWithArrow(
                         player,
                         getText("UI_trait_alcoholicneed"),
                         false,
                         HaloTextHelper.getColorRed()
-                )
+                    )
+                end
             end
         end
     else
@@ -2959,7 +2940,7 @@ local function vehicleCheck(player)
         else
             if player:hasTrait(ToadTraitsRegistries.expertdriver) and vmd.sState ~= "ExpertDriver" then
                 vehicle:setBrakingForce(vmd.fBrakingForce * 2)
-                vehicle:setEngineFeature(vmd.iEngineQuality * 2, vmd.iEngineLoudness * 0.25, vmd.iEnginePower * 3)
+                vehicle:setEngineFeature(vmd.iEngineQuality * 2, vmd.iEngineLoudness * 0.25, vmd.iEnginePower * 3) -- too much multiplier?? maybe tweak it a little?
                 vehicle:setMaxSpeed(vmd.fMaxSpeed * 1.25)
                 vehicle:setMass(vmd.iMass * 0.5)
                 vehicle:setInitialMass(vmd.iInitialMass * 0.5)
@@ -3025,7 +3006,7 @@ local function SuperImmune(player, playerdata)
         stats:set(CharacterStat.ZOMBIE_FEVER, 100)
         stats:set(CharacterStat.ZOMBIE_INFECTION, 0)
         bodyDamage:setInfected(false)
-        bodyDamage:setInfectionMortalityDuration(-1)
+        bodyDamage:setInfectionMortalityDuration(-1) -- Note: this is buggy
         bodyDamage:setInfectionTime(-1)
 
         local parts = bodyDamage:getBodyParts()
@@ -4845,8 +4826,6 @@ local function TerminatorGun(player)
         itemdata.OGrange = item:getMaxRange()
         itemdata.OGaimingtime = item:getAimingTime()
         itemdata.OGjamchance = item:getJamGunChance()
-        itemdata.OGmindmg = item:getMinDamage()
-        itemdata.OGmaxdmg = item:getMaxDamage()
         itemdata.MTstate = "Normal"
     end
 
@@ -4888,14 +4867,12 @@ local function TerminatorGun(player)
     end
 
     if hasTerminator and itemdata.MTstate ~= "Terminator" then
-        item:setAimingTime(itemdata.OGaimingtime * 2)
+        item:setAimingTime(itemdata.OGaimingtime / 2)
         item:setMaxRange(itemdata.OGrange + 5)
         item:setJamGunChance(itemdata.OGjamchance / 2)
-        item:setMinDamage(itemdata.OGmindmg * 1.25)
-        item:setMaxDamage(itemdata.OGmaxdmg * 1.25)
         itemdata.MTstate = "Terminator"
     elseif hasAntigun and itemdata.MTstate ~= "antigun" then
-        item:setAimingTime(itemdata.OGaimingtime * 0.8)
+        item:setAimingTime(itemdata.OGaimingtime / 0.8)
         item:setMaxRange(math.max(5, itemdata.OGrange - 5))
         itemdata.MTstate = "antigun"
     elseif not hasTerminator and not hasAntigun and itemdata.MTstate ~= "Normal" then
@@ -4903,9 +4880,31 @@ local function TerminatorGun(player)
         item:setAimingTime(itemdata.OGaimingtime)
         item:setMaxRange(itemdata.OGrange)
         item:setJamGunChance(itemdata.OGjamchance)
-        item:setMinDamage(itemdata.OGmindmg)
-        item:setMaxDamage(itemdata.OGmaxdmg)
         itemdata.MTstate = "Normal"
+    end
+end
+
+local function TerminatorDamage(actor, target, weapon, damage)
+    if not actor or not target or not weapon or not target:isZombie() then
+        return
+    elseif weapon:getCategory() ~= "Weapon" or weapon:getSubCategory() ~= "Firearm" then
+        return
+    elseif not actor:hasTrait(ToadTraitsRegistries.terminator) then
+        return
+    end
+
+    local targetData = target:getModData()
+    if not targetData then
+        return
+    end
+
+    target:applyDamage(damage * 1.25)
+    if target:getHealth() <= 0 then
+        if not targetData.TraitKillProcessed then
+            targetData.TraitKillProcessed = true
+            target:Kill(weapon, actor)
+            actor:setZombieKills(actor:getZombieKills() + 1)
+        end
     end
 end
 
@@ -5390,6 +5389,7 @@ local function OnWeaponHitCharacter(actor, target, weapon, damage)
     mundane(actor, target, weapon, damage)
     unwavering(actor, target, weapon, damage)
     martial(actor, target, weapon, damage)
+    TerminatorDamage(actor, target, weapon, damage)
 end
 
 local function EveryOneMinute()
