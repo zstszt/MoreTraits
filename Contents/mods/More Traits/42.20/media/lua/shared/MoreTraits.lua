@@ -2931,8 +2931,6 @@ local function vehicleCheck(player)
             vmd.iEngineQuality = vehicle:getEngineQuality()
             vmd.iEngineLoudness = vehicle:getEngineLoudness()
             vmd.iEnginePower = vehicle:getEnginePower()
-            vmd.iMass = vehicle:getMass()
-            vmd.iInitialMass = vehicle:getInitialMass()
             vmd.fOffRoadEfficiency = vehicle:getScript():getOffroadEfficiency()
             vmd.fRegulatorSpeed = vehicle:getRegulatorSpeed()
             vmd.sState = "Normal"
@@ -2940,11 +2938,8 @@ local function vehicleCheck(player)
         else
             if player:hasTrait(ToadTraitsRegistries.expertdriver) and vmd.sState ~= "ExpertDriver" then
                 vehicle:setBrakingForce(vmd.fBrakingForce * 2)
-                vehicle:setEngineFeature(vmd.iEngineQuality * 2, vmd.iEngineLoudness * 0.25, vmd.iEnginePower * 3) -- too much multiplier?? maybe tweak it a little?
+                vehicle:setEngineFeature(vmd.iEngineQuality * 2, vmd.iEngineLoudness * 0.25, vmd.iEnginePower * 1.5) -- too much multiplier?? maybe tweak it a little?
                 vehicle:setMaxSpeed(vmd.fMaxSpeed * 1.25)
-                vehicle:setMass(vmd.iMass * 0.5)
-                vehicle:setInitialMass(vmd.iInitialMass * 0.5)
-                vehicle:updateTotalMass()
                 vehicle:getScript():setOffroadEfficiency(vmd.fOffRoadEfficiency * 2)
                 vehicle:setRegulatorSpeed(vmd.fRegulatorSpeed * 2)
                 vmd.sState = "ExpertDriver"
@@ -2955,9 +2950,6 @@ local function vehicleCheck(player)
                 vehicle:setBrakingForce(vmd.fBrakingForce * 0.5)
                 vehicle:setEngineFeature(vmd.iEngineQuality * 0.5, vmd.iEngineLoudness * 1.5, vmd.iEnginePower * 0.66)
                 vehicle:setMaxSpeed(vmd.fMaxSpeed * 0.75)
-                vehicle:setMass(vmd.iMass * 1.33)
-                vehicle:setInitialMass(vmd.iInitialMass * 1.33)
-                vehicle:updateTotalMass()
                 vehicle:getScript():setOffroadEfficiency(vmd.fOffRoadEfficiency * 0.5)
                 vehicle:setRegulatorSpeed(vmd.fRegulatorSpeed * 0.66)
                 vmd.sState = "PoorDriver"
@@ -2972,9 +2964,6 @@ local function vehicleCheck(player)
                 vehicle:setBrakingForce(vmd.fBrakingForce)
                 vehicle:setEngineFeature(vmd.iEngineQuality, vmd.iEngineLoudness, vmd.iEnginePower)
                 vehicle:setMaxSpeed(vmd.fMaxSpeed)
-                vehicle:setMass(vmd.iMass)
-                vehicle:setInitialMass(vmd.iInitialMass)
-                vehicle:updateTotalMass()
                 vehicle:getScript():setOffroadEfficiency(vmd.fOffRoadEfficiency)
                 vehicle:setRegulatorSpeed(vmd.fRegulatorSpeed)
                 vmd.sState = "Normal"
