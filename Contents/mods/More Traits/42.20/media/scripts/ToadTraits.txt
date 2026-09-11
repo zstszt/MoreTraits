@@ -1014,17 +1014,6 @@ module ToadTraits {
         MutuallyExclusiveTraits = ToadTraits:anemic,
     }
 
-    character_trait_definition ToadTraits:tinkerer
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = ToadTraits:tinkerer,
-        Cost = 5,
-        UIName = UI_trait_tinkerer,
-        UIDescription = UI_trait_tinkererdesc,
-        XPBoosts = Electricity=1;Mechanics=1;Tailoring=1;FlintKnapping=1;Carving=1,
-    }
-
     character_trait_definition ToadTraits:unlucky
     {
         IsProfessionTrait = false,
