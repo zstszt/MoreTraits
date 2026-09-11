@@ -1982,8 +1982,10 @@ local function drinkerupdate(player, playerdata)
         local head = player:getBodyDamage():getBodyParts():get(8)
         if isClient() then
             local bodyPartIndex = BodyPartType.ToIndex(head:getType())
-            local painArgs = { bodyPart = bodyPartIndex, partPain = pain }
-            sendClientCommand(player, "ToadTraits", "BodyPartMechanics", painArgs)
+            if head and bodyPartIndex then
+                local painArgs = { bodyPart = bodyPartIndex, partPain = pain }
+                sendClientCommand(player, "ToadTraits", "BodyPartMechanics", painArgs)
+            end
             sendClientCommand(player, "ToadTraits", "UpdateStats", args)
         else
             if args.anger then
@@ -1992,7 +1994,9 @@ local function drinkerupdate(player, playerdata)
             if args.stress then
                 stats:set(CharacterStat.STRESS, args.stress)
             end
-            head:setAdditionalPain(pain)
+            if head then
+                head:setAdditionalPain(pain)
+            end
         end
     end
 end
